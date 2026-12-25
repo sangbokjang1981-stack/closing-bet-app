@@ -102,6 +102,7 @@ st.html("""<style>
 [data-testid=stAlert]{margin:0 max(5vw,16px);width:auto}
 .stApp [data-testid=stAlert] p{color:#ffe9a8}
 [data-testid=stAlert],[data-testid=stAlert] *{background-color:#2b2410!important}
+.stApp .band,.stApp .band h2,.stApp .band ol,.stApp .band li,.stApp .band li b{color:#fff}
 .stApp dl{padding:0}.stApp dl dt,.stApp dl dd{margin:0;padding:0}
 </style>""")
 
@@ -126,6 +127,10 @@ def page():
         st.info("오늘 매수 시간(15:00~15:20)이 지났습니다. 참고용으로 보세요.")
     css = "".join(re.findall(r"<style>.*?</style>", html, re.S))
     body = re.search(r"<body>(.*)</body>", html, re.S).group(1)
+    if traded.date() != now.date():  # 지난 장 결과를 오늘 것으로 오해하지 않게
+        day = f"{traded.month}월 {traded.day}일"
+        body = body.replace("<h1>오늘 후보", f"<h1>{day} 후보").replace("<h1>오늘은 쉬는 날", f"<h1>{day}은 쉬는 날")
+        body = body.replace("오늘은 후보가 없습니다.", f"{day}에는 후보가 없었습니다.")
     st.html(css + body)
 
 
